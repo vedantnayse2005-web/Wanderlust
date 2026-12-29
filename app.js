@@ -16,6 +16,8 @@ const flash = require('connect-flash');
 const passport = require('passport');
 const LocalStrategy = require('passport-local');
 const User = require('./models/user.js');
+const Listing = require('./models/listing.js');
+const sampleListings = require('./init/data.js').data;
 const { randomBytes } = require('crypto');
 
 const listingRouter = require('./routes/listing.js');
@@ -80,6 +82,13 @@ const MONGODB_URI = process.env.ATLASDB_URL || process.env.MONGODB_URI || 'mongo
 async function main() {
     await mongoose.connect(MONGODB_URI);
     console.log("Connected to MongoDB");
+    if (process.env.SEED_SAMPLE_DATA === 'true') {
+        const count = await Listing.countDocuments();
+        if (count === 0) {
+            await Listing.insertMany(sampleListings);
+            console.log(`Seeded ${sampleListings.length} sample listings`);
+        }
+    }
 }
 
 main().catch(err => console.log(err));

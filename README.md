@@ -2,6 +2,12 @@
 
 A stay-listing web application where users can browse property listings, create an account, add their own listings and leave reviews. Built as a full-stack, server-rendered Node.js application.
 
+## Live Demo
+
+https://wanderlust-vedant.onrender.com
+
+> Hosted on Render free tier — the first load after inactivity can take about a minute while the service wakes up.
+
 ## Features
 
 - Browse and view property listings

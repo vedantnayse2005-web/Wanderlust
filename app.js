@@ -6,6 +6,7 @@ if (process.env.NODE_ENV !== "production") {
 // 📦 ============ IMPORT REQUIRED MODULES ============
 const express = require('express');
 const app = express();
+app.set('trust proxy', 1);
 const mongoose = require('mongoose');
 const path = require('path');
 const methodOverride = require('method-override');
@@ -34,6 +35,8 @@ const sessionOptions = {
         expires: Date.now() + 7 * 24 * 60 * 60 * 1000,
         maxAge: 7 * 24 * 60 * 60 * 1000,
         httpOnly: true,
+        secure: process.env.NODE_ENV === 'production',
+        sameSite: 'lax',
     },
 };
 
@@ -72,7 +75,7 @@ app.use(express.static(path.join(__dirname, "public")));
 
 
 // 🗄️ ============ DATABASE CONNECTION ============
-const MONGODB_URI = 'mongodb://localhost:27017/wanderlust';
+const MONGODB_URI = process.env.ATLASDB_URL || process.env.MONGODB_URI || 'mongodb://localhost:27017/wanderlust';
 
 async function main() {
     await mongoose.connect(MONGODB_URI);
@@ -93,15 +96,6 @@ app.use((req, res, next) => {
 // 🏠 ============ ROUTES ============
 app.get("/", (req, res) => {
     res.render("listings/root.ejs");
-});
-app.get("/demouser", async (req, res) => {
-    let fakeUser = new User({
-        email: " fakeuser@example.com",
-        username: "fakeuser"
-    });
-
-    let register = await User.register(fakeUser, "helloworld");
-    res.send(register);
 });
 
 app.use("/listings", listingRouter);
@@ -125,6 +119,7 @@ app.use((err, req, res, next) => {
 });
 
 // 🚀 ============ START SERVER ============
-app.listen(8080, () => {
-    console.log("Server is running on port 8080");
+const PORT = process.env.PORT || 8080;
+app.listen(PORT, () => {
+    console.log(`Server is running on port ${PORT}`);
 });
